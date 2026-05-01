@@ -1,0 +1,42 @@
+#pragma once
+
+#include<string>
+#include<vector>
+#include<unordered_map>
+
+namespace fast_route_engine {
+namespace parser {
+
+struct OSMNode {
+	uint64_t osm_id;
+	double lat;
+	double lon;
+};
+
+struct OSMWay {
+	uint64_t osm_id;
+	std::vector<uint64_t> node_refs;
+	std::string highway_type;
+	bool one_way;
+	float max_speed;
+};
+
+class OSMParser {
+public:
+	OSMParser() = default;
+
+	bool parsePBF(const std::string &filename);
+	bool parseXML(const std::string &filename);
+
+	void printStats()const;
+
+private:
+	std::vector<OSMNode> nodes_;
+	std::vector<OSMWay> ways_;
+
+	float parseMaxSpeed(const std::string& speed_str) const;
+	bool isRoadWorthy(const std::string& highway_type) const;
+};
+
+}
+}
