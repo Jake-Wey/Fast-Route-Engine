@@ -102,7 +102,7 @@ void HTTPServer::stop() {
 std::string HTTPServer::handleRequest(const std::string& method,
 	const std::string& path,
 	const std::string& body) {
-
+	return "临时服务器响应！";
 }
 }
 }

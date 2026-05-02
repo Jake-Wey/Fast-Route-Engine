@@ -1,10 +1,15 @@
 #include"parser/osm_parser.h"
 #include<iostream>
 #include<fstream>
+#include<unordered_set>
+#include<cmath>
 
 namespace fast_route_engine {
 namespace parser {
 namespace {
+    constexpr double EARTH_RADIUS_KM = 6371.0;
+    constexpr double PI = 3.14159265358979323846;
+
     const std::vector<std::string> ROAD_TYPES = {
         "motorway", "motorway_link",
         "trunk", "trunk_link",
@@ -13,6 +18,23 @@ namespace {
         "tertiary", "tertiary_link",
         "residential", "living_street",
         "service", "unclassified"
+    };
+
+    const std::unordered_map<std::string, float> DEFAULT_SPEEDS = {
+    {"motorway", 120.0f},
+    {"motorway_link", 80.0f},
+    {"trunk", 100.0f},
+    {"trunk_link", 60.0f},
+    {"primary", 80.0f},
+    {"primary_link", 60.0f},
+    {"secondary", 60.0f},
+    {"secondary_link", 50.0f},
+    {"tertiary", 50.0f},
+    {"tertiary_link", 40.0f},
+    {"residential", 40.0f},
+    {"living_street", 20.0f},
+    {"service", 30.0f},
+    {"unclassified", 40.0f}
     };
 }
 
@@ -159,6 +181,92 @@ void OSMParser::printStats()const {
     for (const auto& [type, count] : type_counts) {
         std::cout << "  " << type << ": " << count << std::endl;
     }
+}
+
+graph::CSRGraph OSMParser::buildGraph() const {
+    std::unordered_map<uint64_t, uint32_t> osm_to_internal;
+
+    std::unordered_set<uint64_t> used_nodes;
+    for (const auto& way : ways_) {
+        for (uint64_t ref : way.node_refs) {
+            used_nodes.insert(ref);
+        }
+    }
+
+    std::vector<OSMNode> filtered_nodes;
+    filtered_nodes.reserve(used_nodes.size());
+
+    for (const auto& node : nodes_) {
+        if (used_nodes.count(node.osm_id)) {
+            osm_to_internal[node.osm_id] = static_cast<uint32_t>(filtered_nodes.size());
+            filtered_nodes.push_back(node);
+        }
+    }
+
+    std::vector<std::pair<uint32_t, uint32_t>> edges;
+    std::vector<float> weights;
+
+    for (const auto& way : ways_) {
+        for (size_t i = 0; i + 1 < way.node_refs.size(); ++i) {
+            auto it1 = osm_to_internal.find(way.node_refs[i]);
+            auto it2 = osm_to_internal.find(way.node_refs[i + 1]);
+
+            if (it1 == osm_to_internal.end() || it2 == osm_to_internal.end()) continue;
+
+            uint32_t n1 = it1->second;
+            uint32_t n2 = it2->second;
+
+            const auto& node1 = filtered_nodes[n1];
+            const auto& node2 = filtered_nodes[n2];
+
+            double dist = haversineDistance(node1.lat, node1.lon, node2.lat, node2.lon);
+            float weight = computeEdgeWeight(way, dist);
+
+            edges.emplace_back(n1, n2);
+            weights.push_back(weight);
+
+            if (!way.one_way) {
+                edges.emplace_back(n2, n1);
+                weights.push_back(weight);
+            }
+        }
+    }
+
+    graph::CSRGraph graph;
+    graph.buildFromEdgeList(static_cast<uint32_t>(filtered_nodes.size()), edges, weights);
+
+    return graph;
+}
+
+double OSMParser::haversineDistance(double lat1, double lon1, double lat2, double lon2) const {
+    double dLat = (lat2 - lat1) * PI / 180.0;
+    double dLon = (lon2 - lon1) * PI / 180.0;
+
+    lat1 = lat1 * PI / 180.0;
+    lat2 = lat2 * PI / 180.0;
+
+    double a = std::sin(dLat / 2) * std::sin(dLat / 2) +
+               std::sin(dLon / 2) * std::sin(dLon / 2) * std::cos(lat1) * std::cos(lat2);
+    double c = 2 * std::atan2(std::sqrt(a), std::sqrt(1 - a));
+
+    return EARTH_RADIUS_KM * c;
+}
+
+float OSMParser::computeEdgeWeight(const OSMWay& way, double length) const {
+    float speed = way.max_speed;
+
+    if (speed <= 0) {
+        auto it = DEFAULT_SPEEDS.find(way.highway_type);
+        if (it != DEFAULT_SPEEDS.end()) {
+            speed = it->second;
+        }
+        else {
+            speed = 40.0f;
+        }
+    }
+
+    float time_hours = (length / speed);
+    return time_hours * 3600.0f;
 }
 
 }

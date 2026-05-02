@@ -34,5 +34,14 @@ int main(int argc, char* argv[]) {
     auto parse_ms = std::chrono::duration_cast<std::chrono::milliseconds>(parse_time - start).count();
     std::cout << "  Completed in " << parse_ms << " ms" << std::endl;
 
+    std::cout << "\n[2/4] Building CSR graph..." << std::endl;
+    auto graph = parser.buildGraph();
+    std::cout << "  Nodes: " << graph.nodeCount() << std::endl;
+    std::cout << "  Edges: " << graph.edgeCount() << std::endl;
+
+    auto build_time = std::chrono::high_resolution_clock::now();
+    auto build_ms = std::chrono::duration_cast<std::chrono::milliseconds>(build_time - parse_time).count();
+    std::cout << "  Completed in " << build_ms << " ms" << std::endl;
+
 	return 0;
 }

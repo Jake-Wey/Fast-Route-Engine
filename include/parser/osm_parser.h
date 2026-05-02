@@ -1,5 +1,6 @@
 #pragma once
 
+#include"graph/csr_graph.h"
 #include<string>
 #include<vector>
 #include<unordered_map>
@@ -30,12 +31,16 @@ public:
 
 	void printStats()const;
 
+	graph::CSRGraph buildGraph() const;
+
 private:
 	std::vector<OSMNode> nodes_;
 	std::vector<OSMWay> ways_;
 
 	float parseMaxSpeed(const std::string& speed_str) const;
 	bool isRoadWorthy(const std::string& highway_type) const;
+	double haversineDistance(double lat1, double lon1, double lat2, double lon2) const;
+	float computeEdgeWeight(const OSMWay& way, double length) const;
 };
 
 }
