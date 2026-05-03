@@ -1,4 +1,5 @@
 #include"parser/osm_parser.h"
+#include"preprocessor/contraction_hierarchies.h"
 #include<iostream>
 #include<chrono>
 
@@ -42,6 +43,38 @@ int main(int argc, char* argv[]) {
     auto build_time = std::chrono::high_resolution_clock::now();
     auto build_ms = std::chrono::duration_cast<std::chrono::milliseconds>(build_time - parse_time).count();
     std::cout << "  Completed in " << build_ms << " ms" << std::endl;
+
+    std::cout << "\n[3/4] Running CH preprocessing..." << std::endl;
+    fast_route_engine::preprocessor::ContractionHierarchies ch(graph);
+    ch.setProgressCallback([](int current, int total) {
+        if (current % 1000 == 0) {
+            std::cout << "\r Progress: " << current << "/" << total
+                      << " (" << (100.0 * current / total) << "%)" << std::flush;
+        }
+    });
+
+    ch.preprocess();
+    std::cout << std::endl;
+
+    auto ch_time = std::chrono::high_resolution_clock::now();
+    auto ch_ms = std::chrono::duration_cast<std::chrono::milliseconds>(ch_time - build_time).count();
+    std::cout << "  Completed in " << ch_ms << " ms" << std::endl;
+
+    std::cout << "\n[4/4] Saving to binary..." << std::endl;
+    if (!graph.saveToBinary(output_file)) {
+        std::cerr << "Failed to save graph to: " << output_file << std::endl;
+        return 1;
+    }
+    std::cout << "  Saved to: " << output_file << std::endl;
+
+    auto end = std::chrono::high_resolution_clock::now();
+    auto total_ms = std::chrono::duration_cast<std::chrono::milliseconds>(end - start).count();
+
+    std::cout << "\n=== Summary ===" << std::endl;
+    std::cout << "Total preprocessing time: " << total_ms << " ms" << std::endl;
+    std::cout << "  - Parsing: " << parse_ms << " ms" << std::endl;
+    std::cout << "  - Graph building: " << build_ms << " ms" << std::endl;
+    std::cout << "  - CH preprocessing: " << ch_ms << " ms" << std::endl;
 
 	return 0;
 }
