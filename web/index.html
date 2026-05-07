@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <!-- <meta name="viewport" content="width=device-width, initial-scale=1.0"> -->
+    <title>Fast Route Engine</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div id="app">
+        <div id="sidebar">
+            <h1>FastRouteEngine</h1>
+            <p class="subtitle">High-Performance Route Planning</p>
+
+            <div class="panel">
+                <h2>Plan Your Route</h2>
+
+                <div class="input-group">
+                    <label for="src-lat">Source Latitude:</label>
+                    <input type="number" id="src-lat" step="0.0001" placeholder="e.g., 37.7749">
+                </div>
+
+                <div class="input-group">
+                    <label for="src-lon">Source Longitude:</label>
+                    <input type="number" id="src-lon" step="0.0001" placeholder="e.g., -122.4197">
+                </div>
+
+                <div class="input-group">
+                    <label for="dst-lat">Destination Latitude:</label>
+                    <input type="number" id="dst-lat" step="0.0001" placeholder="e.g., 37.8044">
+                </div>
+
+                <div class="input-group">
+                    <label for="dst-lon">Destination Longitude:</label>
+                    <input type="number" id="dst-lon" step="0.0001" placeholder="e.g., -122.4280">
+                </div>
+
+                <div class="algorithm-select">
+                    <label for="algorithm">Algorithm:</label>
+                    <select id="algorithm">
+                        <option value="dijkstra" selected>Dijkstra</option>
+                        <option value="bidijkstra">Bidirectional Dijkstra</option>
+                        <option value="astar">A*</option>
+                        <option value="ch">CH</option>
+                    </select>
+                </div>
+
+                <button id="route-btn" class="primary-btn">Find Route</button>
+                <button id="clear-btn" class="secondary-btn">Clear</button>
+            </div>
+
+            <div id="result-panel" class="panel-hidden">
+                <h2>Route Result</h2>
+                <div class="result-row">
+                    <span class="label">Distance:</span>
+                    <span id="distance" class="value">-</span>
+                </div>
+                <div class="result-row">
+                    <span class="label">Estimated Time:</span>
+                    <span id="time" class="value">-</span>
+                </div>
+                <div class="result-row">
+                    <span class="label">Query Time:</span>
+                    <span id="query-time" class="value">-</span>
+                </div>
+            </div>
+
+            <div class="panel stats">
+                <h2>Server Stats</h2>
+                <div class="result-row">
+                    <span class="label">Nodes:</span>
+                    <span id="node-count" class="value">-</span>
+                </div>
+                <div class="result-row">
+                    <span class="label">Edges:</span>
+                    <span id="edge-count" class="value">-</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="map"></div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
