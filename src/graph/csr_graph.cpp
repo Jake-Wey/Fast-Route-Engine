@@ -121,5 +121,5 @@ CSRGraph CSRGraph::loadFromBinaryMmap(const std::string& filename) {
 	void* mapped = mmap
 }
 */
-}
-}
+} // graph
+} // fast_route_engine

@@ -47,5 +47,5 @@ private:
 	float computeEdgeWeight(const OSMWay& way, double length) const;
 };
 
-}
-}
+} // parser
+} // fast_route_engine

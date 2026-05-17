@@ -48,6 +48,7 @@ private:
 	uint32_t num_edges_;
 	uint32_t num_nodes_;
 
+	// CSR data
 	std::vector<uint32_t> offsets_;
 	std::vector<uint32_t> targets_;
 	std::vector<float> weights_;
@@ -57,5 +58,5 @@ private:
 	std::vector<uint32_t> levels_;
 };
 
-}
-}
+} // graph
+} // fast_route_engine
